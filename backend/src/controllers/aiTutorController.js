@@ -1,6 +1,6 @@
 import { parseJsonColumn, pool } from '../config/db.js';
 import { env } from '../config/env.js';
-import { getOpenAIClient } from '../config/openai.js';
+import { createChatCompletionText } from '../config/openai.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ensureAiTutorTables } from '../services/aiTutorSchemaService.js';
 import { recordAuditLog } from '../services/auditLogService.js';
@@ -11,7 +11,6 @@ import {
   buildTutorChatMessages,
   parseExerciseReview,
   parseGeneratedExercise,
-  stripThinkingBlocks,
 } from '../services/aiTutorService.js';
 
 const VALID_MODES = new Set(['qa', 'exercise', 'study_plan']);
@@ -24,27 +23,23 @@ const DEFAULT_TITLES = {
   study_plan: 'Lộ trình ôn tập cá nhân',
 };
 
-async function callTutorLlm(messages, { temperature = 0.35, maxTokens = 4096 } = {}) {
-  const client = getOpenAIClient();
+async function callTutorLlm(messages, { temperature = 0.35, maxTokens = 2560 } = {}) {
   try {
-    const completion = await client.chat.completions.create({
-      model: env.nvidiaModel,
+    const first = await createChatCompletionText({
       messages,
       temperature,
-      max_tokens: maxTokens,
+      maxTokens,
     });
-    const choice = completion.choices?.[0];
-    let content = stripThinkingBlocks(choice?.message?.content || '');
+    let content = first.content;
 
     if (!content) {
       console.warn('[AI_TUTOR_EMPTY_CONTENT]', {
         model: env.nvidiaModel,
-        finishReason: choice?.finish_reason || null,
-        hasReasoning: Boolean(choice?.message?.reasoning_content),
+        finishReason: first.finishReason || null,
+        hasReasoning: first.hasReasoning,
       });
 
-      const retryCompletion = await client.chat.completions.create({
-        model: env.nvidiaModel,
+      const retry = await createChatCompletionText({
         messages: [
           ...messages,
           {
@@ -53,16 +48,15 @@ async function callTutorLlm(messages, { temperature = 0.35, maxTokens = 4096 } =
           },
         ],
         temperature,
-        max_tokens: Math.max(maxTokens * 2, 6144),
+        maxTokens: Math.max(maxTokens, 3072),
       });
-      const retryChoice = retryCompletion.choices?.[0];
-      content = stripThinkingBlocks(retryChoice?.message?.content || '');
+      content = retry.content;
 
       if (!content) {
         console.warn('[AI_TUTOR_EMPTY_CONTENT_RETRY]', {
           model: env.nvidiaModel,
-          finishReason: retryChoice?.finish_reason || null,
-          hasReasoning: Boolean(retryChoice?.message?.reasoning_content),
+          finishReason: retry.finishReason || null,
+          hasReasoning: retry.hasReasoning,
         });
         throw new AppError('Gia sư AI trả về phản hồi rỗng. Vui lòng thử lại.', 502, 'AI_EMPTY_RESPONSE');
       }
@@ -477,7 +471,7 @@ export async function sendTutorMessage(req, res, next) {
       lessonContext,
     });
 
-    const aiResponse = await callTutorLlm(messages, { temperature: 0.3, maxTokens: 3072 });
+    const aiResponse = await callTutorLlm(messages, { temperature: 0.3, maxTokens: 2048 });
 
     const [userInsert] = await pool.execute(
       `INSERT INTO ai_tutor_messages (session_id, role, content, message_type)
@@ -591,7 +585,7 @@ export async function generateTutorExercise(req, res, next) {
       focusTopic,
     });
 
-    const rawText = await callTutorLlm(messages, { temperature: 0.45, maxTokens: 4096 });
+    const rawText = await callTutorLlm(messages, { temperature: 0.45, maxTokens: 2560 });
     const parsed = parseGeneratedExercise(
       rawText,
       chapterTitle ? `Bài tập: ${chapterTitle}` : 'Bài tập luyện tập C++'
@@ -755,7 +749,7 @@ export async function submitExerciseSolution(req, res, next) {
       submissionText,
     });
 
-    const rawReview = await callTutorLlm(messages, { temperature: 0.25, maxTokens: 4096 });
+    const rawReview = await callTutorLlm(messages, { temperature: 0.25, maxTokens: 2560 });
     const parsed = parseExerciseReview(rawReview);
 
     await pool.execute(
@@ -915,7 +909,7 @@ export async function generateStudyPlan(req, res, next) {
       quizHistory: quizHistory.map((q) => ({ ...q, score: Number(q.score) })),
     });
 
-    const planMd = await callTutorLlm(messages, { temperature: 0.35, maxTokens: 4096 });
+    const planMd = await callTutorLlm(messages, { temperature: 0.35, maxTokens: 2560 });
 
     const [msgInsert] = await pool.execute(
       `INSERT INTO ai_tutor_messages (session_id, role, content, message_type, metadata)

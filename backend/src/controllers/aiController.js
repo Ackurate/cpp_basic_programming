@@ -1,9 +1,8 @@
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
-import { getOpenAIClient } from '../config/openai.js';
+import { createChatCompletionText } from '../config/openai.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { buildLessonScopedMessages } from '../services/aiContextService.js';
-import { stripThinkingBlocks } from '../services/aiTutorService.js';
 import { recordAuditLog } from '../services/auditLogService.js';
 
 const VALID_CONTEXT_TYPES = new Set(['lesson', 'quiz']);
@@ -100,21 +99,17 @@ export async function chatWithAi(req, res, next) {
       selectedOption,
     });
 
-    const client = getOpenAIClient();
     let aiResponseText = '';
     try {
-      const completion = await client.chat.completions.create({
-        model: env.nvidiaModel,
+      const first = await createChatCompletionText({
         messages,
         temperature: 0.3,
-        max_tokens: 3072,
+        maxTokens: 2048,
       });
-      const choice = completion.choices?.[0];
-      aiResponseText = stripThinkingBlocks(choice?.message?.content || '');
+      aiResponseText = first.content;
 
-      if (!aiResponseText && choice?.finish_reason === 'length') {
-        const retryCompletion = await client.chat.completions.create({
-          model: env.nvidiaModel,
+      if (!aiResponseText) {
+        const retry = await createChatCompletionText({
           messages: [
             ...messages,
             {
@@ -123,11 +118,12 @@ export async function chatWithAi(req, res, next) {
             },
           ],
           temperature: 0.3,
-          max_tokens: 6144,
+          maxTokens: 3072,
         });
-        aiResponseText = stripThinkingBlocks(retryCompletion.choices?.[0]?.message?.content || '');
+        aiResponseText = retry.content;
       }
     } catch (aiErr) {
+      if (aiErr instanceof AppError) throw aiErr;
       console.error('[AI_CHAT_UPSTREAM_ERROR]', aiErr?.status || 'UNKNOWN', aiErr?.message || aiErr);
       const isTimeout =
         aiErr?.name === 'APIConnectionTimeoutError' ||

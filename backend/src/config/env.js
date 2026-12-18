@@ -14,6 +14,7 @@ export const env = {
   nvidiaApiKey: process.env.NVIDIA_API_KEY || '',
   nvidiaBaseUrl: process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
   nvidiaModel: process.env.NVIDIA_MODEL || 'meta/llama-3.1-70b-instruct',
+  nvidiaEnableThinking: process.env.NVIDIA_ENABLE_THINKING === 'true',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   trustProxy: process.env.TRUST_PROXY === 'true',
 };
