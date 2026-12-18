@@ -1,5 +1,5 @@
 import { pool } from '../config/db.js';
-import { env } from '../config/env.js';
+import { getActiveAiModel } from '../config/env.js';
 import { createChatCompletionText } from '../config/openai.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { buildLessonScopedMessages } from '../services/aiContextService.js';
@@ -142,11 +142,12 @@ export async function chatWithAi(req, res, next) {
       throw new AppError('Trợ lý AI trả về phản hồi rỗng. Vui lòng thử lại.', 502, 'AI_EMPTY_RESPONSE');
     }
 
+    const activeModel = getActiveAiModel();
     const [insertRes] = await pool.execute(
       `INSERT INTO ai_chat_logs
         (user_id, context_type, reference_id, user_prompt, ai_response, model_used, is_helpful)
       VALUES (?, ?, ?, ?, ?, ?, NULL)`,
-      [req.user.id, contextType, referenceId, userPrompt, aiResponseText, env.nvidiaModel]
+      [req.user.id, contextType, referenceId, userPrompt, aiResponseText, activeModel]
     );
 
     await recordAuditLog({
@@ -161,7 +162,7 @@ export async function chatWithAi(req, res, next) {
         context_type: contextType,
         reference_id: referenceId,
         prompt_preview: userPrompt.slice(0, 160),
-        model_used: env.nvidiaModel,
+        model_used: activeModel,
       },
       statusCode: 201,
     });
@@ -172,7 +173,7 @@ export async function chatWithAi(req, res, next) {
       reference_id: referenceId,
       user_prompt: userPrompt,
       ai_response: aiResponseText,
-      model_used: env.nvidiaModel,
+      model_used: activeModel,
       is_helpful: null,
     });
   } catch (err) {

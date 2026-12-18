@@ -1,5 +1,5 @@
 import { parseJsonColumn, pool } from '../config/db.js';
-import { env } from '../config/env.js';
+import { getActiveAiModel } from '../config/env.js';
 import { createChatCompletionText } from '../config/openai.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { ensureAiTutorTables } from '../services/aiTutorSchemaService.js';
@@ -34,7 +34,7 @@ async function callTutorLlm(messages, { temperature = 0.35, maxTokens = 2560 } =
 
     if (!content) {
       console.warn('[AI_TUTOR_EMPTY_CONTENT]', {
-        model: env.nvidiaModel,
+        model: getActiveAiModel(),
         finishReason: first.finishReason || null,
         hasReasoning: first.hasReasoning,
       });
@@ -54,7 +54,7 @@ async function callTutorLlm(messages, { temperature = 0.35, maxTokens = 2560 } =
 
       if (!content) {
         console.warn('[AI_TUTOR_EMPTY_CONTENT_RETRY]', {
-          model: env.nvidiaModel,
+          model: getActiveAiModel(),
           finishReason: retry.finishReason || null,
           hasReasoning: retry.hasReasoning,
         });
