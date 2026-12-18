@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { authenticateToken, authorizeRole } from '../src/middleware/auth.js';
+import {
+  authenticateToken,
+  authorizeRole,
+  clearRevokedTokens,
+  revokeToken,
+} from '../src/middleware/auth.js';
 
 function createMockRes() {
   const res = {
@@ -66,6 +71,31 @@ test('authenticateToken attaches req.user and calls next for valid JWT', () => {
     email: 'sv@example.com',
     role: 'student',
   });
+});
+
+test('authenticateToken rejects revoked JWT with 401 TOKEN_REVOKED', () => {
+  process.env.JWT_SECRET = 'test-secret-key';
+  clearRevokedTokens();
+  const token = jwt.sign(
+    { id: 9, email: 'logout@example.com', role: 'student' },
+    'test-secret-key',
+    { expiresIn: '1h' }
+  );
+  const decoded = jwt.decode(token);
+  revokeToken(token, decoded.exp);
+
+  const req = { headers: { authorization: `Bearer ${token}` } };
+  const res = createMockRes();
+  let nextCalled = false;
+
+  authenticateToken(req, res, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.code, 'TOKEN_REVOKED');
+  clearRevokedTokens();
 });
 
 test('authorizeRole("admin") returns 403 for student role', () => {

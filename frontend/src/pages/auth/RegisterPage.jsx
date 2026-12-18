@@ -27,8 +27,12 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
 
-    if (password.length < 6) {
-      setError('Mật khẩu phải có ít nhất 6 ký tự.');
+    if (password.length < 8) {
+      setError('Mật khẩu phải có ít nhất 8 ký tự.');
+      return;
+    }
+    if (new TextEncoder().encode(password).length > 72) {
+      setError('Mật khẩu quá dài (tối đa 72 byte).');
       return;
     }
     if (password !== confirmPassword) {
@@ -70,7 +74,10 @@ export default function RegisterPage() {
               type="text"
               autoComplete="name"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                if (error) setError('');
+              }}
               placeholder="Nguyễn Văn A…"
               required
             />
@@ -85,22 +92,28 @@ export default function RegisterPage() {
               autoComplete="email"
               spellCheck={false}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (error) setError('');
+              }}
               placeholder="sinhvien@example.com…"
               required
             />
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="reg-password">Mật khẩu (tối thiểu 6 ký tự)</FieldLabel>
+            <FieldLabel htmlFor="reg-password">Mật khẩu (tối thiểu 8 ký tự)</FieldLabel>
             <Input
               id="reg-password"
               name="new_password"
               type="password"
               autoComplete="new-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Tối thiểu 6 ký tự…"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError('');
+              }}
+              placeholder="Tối thiểu 8 ký tự…"
               required
             />
           </Field>
@@ -113,7 +126,10 @@ export default function RegisterPage() {
               type="password"
               autoComplete="new-password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (error) setError('');
+              }}
               placeholder="Nhập lại mật khẩu…"
               required
             />

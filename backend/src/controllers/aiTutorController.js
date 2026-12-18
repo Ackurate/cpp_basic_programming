@@ -323,6 +323,12 @@ export async function updateTutorSession(req, res, next) {
       if (chId !== null && (!Number.isInteger(chId) || chId <= 0)) {
         throw new AppError('chapter_id không hợp lệ.', 400, 'VALIDATION_ERROR');
       }
+      if (chId !== null) {
+        const [chapRows] = await pool.execute('SELECT id FROM chapters WHERE id = ?', [chId]);
+        if (chapRows.length === 0) {
+          throw new AppError('Không tìm thấy chương học được chọn.', 404, 'CHAPTER_NOT_FOUND');
+        }
+      }
       updates.push('chapter_id = ?');
       params.push(chId);
     }
@@ -331,6 +337,12 @@ export async function updateTutorSession(req, res, next) {
       const lsId = req.body.lesson_id === null ? null : Number(req.body.lesson_id);
       if (lsId !== null && (!Number.isInteger(lsId) || lsId <= 0)) {
         throw new AppError('lesson_id không hợp lệ.', 400, 'VALIDATION_ERROR');
+      }
+      if (lsId !== null) {
+        const [lessonRows] = await pool.execute('SELECT id FROM lessons WHERE id = ?', [lsId]);
+        if (lessonRows.length === 0) {
+          throw new AppError('Không tìm thấy bài học được chọn.', 404, 'LESSON_NOT_FOUND');
+        }
       }
       updates.push('lesson_id = ?');
       params.push(lsId);
@@ -402,6 +414,9 @@ export async function sendTutorMessage(req, res, next) {
     const userPrompt = typeof req.body.prompt === 'string' ? req.body.prompt.trim() : '';
     if (!userPrompt) {
       throw new AppError('Vui lòng nhập câu hỏi hoặc đoạn code gửi Gia sư AI.', 400, 'VALIDATION_ERROR');
+    }
+    if (userPrompt.length > 6000) {
+      throw new AppError('Nội dung câu hỏi hoặc code gửi Gia sư AI quá dài (tối đa 6.000 ký tự).', 400, 'VALIDATION_ERROR');
     }
 
     const effectiveChapterId =
@@ -539,6 +554,9 @@ export async function generateTutorExercise(req, res, next) {
       ? req.body.exercise_type
       : 'coding';
     const focusTopic = typeof req.body.focus_topic === 'string' ? req.body.focus_topic.trim() : '';
+    if (focusTopic.length > 200) {
+      throw new AppError('Chủ đề trọng tâm quá dài (tối đa 200 ký tự).', 400, 'VALIDATION_ERROR');
+    }
     const chapterId =
       req.body.chapter_id !== undefined
         ? req.body.chapter_id === null
@@ -715,6 +733,9 @@ export async function submitExerciseSolution(req, res, next) {
     const submissionText = typeof req.body.submission === 'string' ? req.body.submission.trim() : '';
     if (!submissionText) {
       throw new AppError('Vui lòng nhập code C++ hoặc lời giải trước khi nộp bài.', 400, 'VALIDATION_ERROR');
+    }
+    if (submissionText.length > 15000) {
+      throw new AppError('Bài làm quá dài (tối đa 15.000 ký tự).', 400, 'VALIDATION_ERROR');
     }
 
     const [rows] = await pool.execute('SELECT * FROM ai_tutor_exercises WHERE id = ?', [exerciseId]);

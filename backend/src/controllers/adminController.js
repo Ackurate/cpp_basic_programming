@@ -298,6 +298,9 @@ export async function createLesson(req, res, next) {
     if (!rawContentMd.trim()) {
       throw new AppError('Nội dung Markdown bài học không được để trống.', 400, 'VALIDATION_ERROR');
     }
+    if (rawContentMd.length > 200000) {
+      throw new AppError('Nội dung Markdown bài học vượt quá giới hạn cho phép (200.000 ký tự).', 400, 'VALIDATION_ERROR');
+    }
     if (!Number.isInteger(orderIndex) || orderIndex < 1) {
       throw new AppError('order_index phải là số nguyên >= 1.', 400, 'VALIDATION_ERROR');
     }
@@ -405,6 +408,9 @@ export async function updateLesson(req, res, next) {
     }
     if (!rawContentMd.trim()) {
       throw new AppError('Nội dung Markdown bài học không được để trống.', 400, 'VALIDATION_ERROR');
+    }
+    if (rawContentMd.length > 200000) {
+      throw new AppError('Nội dung Markdown bài học vượt quá giới hạn cho phép (200.000 ký tự).', 400, 'VALIDATION_ERROR');
     }
     if (!Number.isInteger(orderIndex) || orderIndex < 1) {
       throw new AppError('order_index phải là số nguyên >= 1.', 400, 'VALIDATION_ERROR');
@@ -583,6 +589,17 @@ function validateQuestionPayload(body) {
       400,
       'VALIDATION_ERROR'
     );
+  }
+  if (questionText.length > 4000 || explanation.length > 4000) {
+    throw new AppError('Đề bài hoặc lời giải quá dài (tối đa 4.000 ký tự).', 400, 'VALIDATION_ERROR');
+  }
+  if (
+    optionA.length > 1000 ||
+    optionB.length > 1000 ||
+    optionC.length > 1000 ||
+    optionD.length > 1000
+  ) {
+    throw new AppError('Mỗi đáp án A/B/C/D tối đa 1.000 ký tự.', 400, 'VALIDATION_ERROR');
   }
   if (!VALID_OPTIONS.has(correctOption)) {
     throw new AppError('correct_option phải là A, B, C hoặc D.', 400, 'VALIDATION_ERROR');

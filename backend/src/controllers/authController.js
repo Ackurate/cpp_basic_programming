@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
+import { revokeToken } from '../middleware/auth.js';
 import { recordAuditLog } from '../services/auditLogService.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,8 +36,11 @@ export async function register(req, res, next) {
     if (!email || !EMAIL_REGEX.test(email) || email.length > 150) {
       throw new AppError('Địa chỉ email không hợp lệ.', 400, 'VALIDATION_ERROR');
     }
-    if (password.length < 6) {
-      throw new AppError('Mật khẩu phải có ít nhất 6 ký tự.', 400, 'VALIDATION_ERROR');
+    if (password.length < 8) {
+      throw new AppError('Mật khẩu phải có ít nhất 8 ký tự.', 400, 'VALIDATION_ERROR');
+    }
+    if (Buffer.byteLength(password, 'utf8') > 72) {
+      throw new AppError('Mật khẩu quá dài (tối đa 72 byte).', 400, 'VALIDATION_ERROR');
     }
 
     const [existing] = await pool.execute('SELECT id FROM users WHERE email = ?', [email]);
@@ -179,6 +183,10 @@ export async function me(req, res, next) {
  */
 export async function logout(req, res, next) {
   try {
+    if (req.authToken) {
+      revokeToken(req.authToken, req.tokenExp);
+    }
+
     await recordAuditLog({
       req,
       action: 'AUTH_LOGOUT',

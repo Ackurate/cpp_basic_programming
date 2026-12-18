@@ -41,9 +41,10 @@ export function sanitizeAuditDetails(value, depth = 0) {
  */
 export function extractClientIp(req) {
   if (!req) return null;
+  const trustProxyEnabled = Boolean(req.app?.get?.('trust proxy'));
   const forwarded = req.headers?.['x-forwarded-for'];
   let ip = '';
-  if (typeof forwarded === 'string' && forwarded.trim()) {
+  if (trustProxyEnabled && typeof forwarded === 'string' && forwarded.trim()) {
     ip = forwarded.split(',')[0].trim();
   } else {
     ip = req.ip || req.socket?.remoteAddress || '';

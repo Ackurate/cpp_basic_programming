@@ -25,9 +25,20 @@ test('sanitizeAuditDetails redacts sensitive keys recursively and preserves norm
   assert.ok(out.longText.length <= 501);
 });
 
-test('extractClientIp reads first forwarded IP and strips IPv6-mapped prefix', () => {
+test('extractClientIp ignores x-forwarded-for unless trust proxy is enabled and strips IPv6-mapped prefix', () => {
   assert.equal(
-    extractClientIp({ headers: { 'x-forwarded-for': '203.0.113.5, 10.0.0.1' } }),
+    extractClientIp({
+      headers: { 'x-forwarded-for': '203.0.113.5, 10.0.0.1' },
+      ip: '198.51.100.10',
+    }),
+    '198.51.100.10'
+  );
+  assert.equal(
+    extractClientIp({
+      app: { get: (key) => key === 'trust proxy' },
+      headers: { 'x-forwarded-for': '203.0.113.5, 10.0.0.1' },
+      ip: '10.0.0.1',
+    }),
     '203.0.113.5'
   );
   assert.equal(extractClientIp({ headers: {}, ip: '::ffff:127.0.0.1' }), '127.0.0.1');

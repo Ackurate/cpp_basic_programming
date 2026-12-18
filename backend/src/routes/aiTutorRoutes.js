@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { aiRequestLimiter } from '../middleware/rateLimit.js';
 import {
   createTutorSession,
   deleteTutorSession,
@@ -21,12 +22,12 @@ router.get('/sessions/:sessionId', getTutorSessionDetail);
 router.patch('/sessions/:sessionId', updateTutorSession);
 router.delete('/sessions/:sessionId', deleteTutorSession);
 
-router.post('/sessions/:sessionId/messages', sendTutorMessage);
-router.post('/sessions/:sessionId/exercises', generateTutorExercise);
-router.post('/sessions/:sessionId/study-plan', generateStudyPlan);
+router.post('/sessions/:sessionId/messages', aiRequestLimiter, sendTutorMessage);
+router.post('/sessions/:sessionId/exercises', aiRequestLimiter, generateTutorExercise);
+router.post('/sessions/:sessionId/study-plan', aiRequestLimiter, generateStudyPlan);
 
 router.post('/exercises/:exerciseId/hint', revealExerciseHint);
-router.post('/exercises/:exerciseId/submit', submitExerciseSolution);
+router.post('/exercises/:exerciseId/submit', aiRequestLimiter, submitExerciseSolution);
 
 router.patch('/messages/:messageId/feedback', rateTutorMessage);
 

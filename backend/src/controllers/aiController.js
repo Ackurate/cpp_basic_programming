@@ -34,6 +34,9 @@ export async function chatWithAi(req, res, next) {
     if (!userPrompt) {
       throw new AppError('Vui lòng nhập câu hỏi cho Trợ lý AI.', 400, 'VALIDATION_ERROR');
     }
+    if (userPrompt.length > 4000) {
+      throw new AppError('Câu hỏi gửi Trợ lý AI quá dài (tối đa 4.000 ký tự).', 400, 'VALIDATION_ERROR');
+    }
 
     let contextRecord = null;
     if (contextType === 'lesson') {
@@ -53,6 +56,7 @@ export async function chatWithAi(req, res, next) {
       const [rows] = await pool.execute(
         `SELECT
           id,
+          chapter_id,
           question_text,
           option_a,
           option_b,
@@ -71,6 +75,21 @@ export async function chatWithAi(req, res, next) {
           'CONTEXT_NOT_FOUND'
         );
       }
+
+      if (req.user.role !== 'admin') {
+        const [attempts] = await pool.execute(
+          'SELECT id FROM quiz_results WHERE user_id = ? AND chapter_id = ? LIMIT 1',
+          [req.user.id, rows[0].chapter_id]
+        );
+        if (attempts.length === 0) {
+          throw new AppError(
+            'Bạn cần hoàn thành và nộp bài kiểm tra của chương này trước khi hỏi AI giải thích đáp án.',
+            403,
+            'QUIZ_ATTEMPT_REQUIRED'
+          );
+        }
+      }
+
       contextRecord = rows[0];
     }
 

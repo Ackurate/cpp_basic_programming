@@ -11,13 +11,28 @@ import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 
+app.disable('x-powered-by');
+if (env.trustProxy) {
+  app.set('trust proxy', 1);
+}
+
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  next();
+});
+
 app.use(
   cors({
     origin: env.corsOrigin,
     credentials: true,
   })
 );
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '512kb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({
