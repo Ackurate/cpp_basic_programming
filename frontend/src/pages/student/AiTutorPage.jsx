@@ -32,6 +32,11 @@ const VALID_MODES = new Set(['qa', 'exercise', 'study_plan']);
 export default function AiTutorPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialHandledRef = useRef(false);
+  const initialParamsRef = useRef({
+    mode: searchParams.get('mode'),
+    chapterId: searchParams.get('chapterId'),
+    lessonId: searchParams.get('lessonId'),
+  });
 
   const [chapters, setChapters] = useState([]);
   const [sessions, setSessions] = useState([]);
@@ -69,6 +74,22 @@ export default function AiTutorPage() {
     }
   }, []);
 
+  const syncSessionsAndMessagesSilently = useCallback(async (sessionId) => {
+    if (!sessionId) return;
+    const [listRes, detailRes] = await Promise.all([
+      api.get('/ai/tutor/sessions').catch(() => null),
+      api.get(`/ai/tutor/sessions/${sessionId}`).catch(() => null),
+    ]);
+    if (listRes?.data?.sessions) {
+      setSessions(listRes.data.sessions);
+    }
+    if (detailRes?.data) {
+      if (detailRes.data.session) setSessionDetail(detailRes.data.session);
+      if (Array.isArray(detailRes.data.messages)) setMessages(detailRes.data.messages);
+      if (Array.isArray(detailRes.data.exercises)) setExercises(detailRes.data.exercises);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -86,9 +107,8 @@ export default function AiTutorPage() {
         let loadedSessions = sessRes.data?.sessions || [];
         setChapters(loadedChapters);
 
-        const paramMode = searchParams.get('mode');
-        const paramChapterId = searchParams.get('chapterId');
-        const paramLessonId = searchParams.get('lessonId');
+        const { mode: paramMode, chapterId: paramChapterId, lessonId: paramLessonId } =
+          initialParamsRef.current;
         const hasContextParams =
           !initialHandledRef.current && (paramMode || paramChapterId || paramLessonId);
 
@@ -129,7 +149,7 @@ export default function AiTutorPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadSessionDetail, searchParams, setSearchParams]);
+  }, [loadSessionDetail, setSearchParams]);
 
   const handleSelectSession = async (sessionId) => {
     setMobileDrawerOpen(false);
@@ -288,7 +308,7 @@ export default function AiTutorPage() {
       });
       const created = res.data.exercise;
       setExercises((prev) => [created, ...prev]);
-      await loadSessionDetail(activeSessionId);
+      await syncSessionsAndMessagesSilently(activeSessionId);
       return created;
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể tạo bài tập lúc này.');
@@ -323,7 +343,7 @@ export default function AiTutorPage() {
       );
       const updated = res.data.exercise;
       setExercises((prev) => prev.map((ex) => (ex.id === exerciseId ? updated : ex)));
-      await loadSessionDetail(activeSessionId);
+      await syncSessionsAndMessagesSilently(activeSessionId);
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể chấm bài lúc này.');
     } finally {

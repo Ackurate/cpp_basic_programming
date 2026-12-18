@@ -40,7 +40,7 @@ export const markdownSanitizeSchema = {
     ...defaultSchema.attributes,
     code: [
       ...(defaultSchema.attributes?.code || []),
-      ['className', /^language-/, /^hljs/],
+      ['className', /^language-/, /^hljs/, /^math-/],
     ],
     pre: [
       ...(defaultSchema.attributes?.pre || []),
@@ -48,7 +48,7 @@ export const markdownSanitizeSchema = {
     ],
     span: [
       ...(defaultSchema.attributes?.span || []),
-      ['className', /^hljs/],
+      ['className', /^hljs/, /^math-/],
     ],
     a: ['href', 'title', 'target', 'rel'],
   },
