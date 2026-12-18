@@ -20,7 +20,7 @@ export function getOpenAIClient() {
     cachedClient = new OpenAI({
       apiKey: env.nvidiaApiKey,
       baseURL: env.nvidiaBaseUrl,
-      timeout: 45000,
+      timeout: 90000,
     });
     cachedConfigKey = configKey;
   }

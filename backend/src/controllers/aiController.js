@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { getOpenAIClient } from '../config/openai.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { buildLessonScopedMessages } from '../services/aiContextService.js';
+import { stripThinkingBlocks } from '../services/aiTutorService.js';
 import { recordAuditLog } from '../services/auditLogService.js';
 
 const VALID_CONTEXT_TYPES = new Set(['lesson', 'quiz']);
@@ -87,10 +88,28 @@ export async function chatWithAi(req, res, next) {
         model: env.nvidiaModel,
         messages,
         temperature: 0.3,
-        max_tokens: 1024,
+        max_tokens: 3072,
       });
-      aiResponseText = completion.choices?.[0]?.message?.content?.trim() || '';
+      const choice = completion.choices?.[0];
+      aiResponseText = stripThinkingBlocks(choice?.message?.content || '');
+
+      if (!aiResponseText && choice?.finish_reason === 'length') {
+        const retryCompletion = await client.chat.completions.create({
+          model: env.nvidiaModel,
+          messages: [
+            ...messages,
+            {
+              role: 'user',
+              content: 'Hãy trả lời trực tiếp, súc tích vào trọng tâm câu hỏi.',
+            },
+          ],
+          temperature: 0.3,
+          max_tokens: 6144,
+        });
+        aiResponseText = stripThinkingBlocks(retryCompletion.choices?.[0]?.message?.content || '');
+      }
     } catch (aiErr) {
+      console.error('[AI_CHAT_UPSTREAM_ERROR]', aiErr?.status || 'UNKNOWN', aiErr?.message || aiErr);
       const isTimeout =
         aiErr?.name === 'APIConnectionTimeoutError' ||
         aiErr?.code === 'ETIMEDOUT' ||

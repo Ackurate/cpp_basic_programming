@@ -60,7 +60,12 @@ test('authenticateToken attaches req.user and calls next for valid JWT', () => {
   });
 
   assert.equal(nextCalled, true);
-  assert.deepEqual(req.user, { id: 7, email: 'sv@example.com', role: 'student' });
+  assert.deepEqual(req.user, {
+    id: 7,
+    full_name: null,
+    email: 'sv@example.com',
+    role: 'student',
+  });
 });
 
 test('authorizeRole("admin") returns 403 for student role', () => {

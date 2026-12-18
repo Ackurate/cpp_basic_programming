@@ -22,7 +22,7 @@ export function authenticateToken(req, res, next) {
   }
 
   try {
-    const secret = env.jwtSecret || process.env.JWT_SECRET;
+    const secret = process.env.JWT_SECRET || env.jwtSecret;
     const payload = jwt.verify(token, secret);
     req.user = {
       id: payload.id,

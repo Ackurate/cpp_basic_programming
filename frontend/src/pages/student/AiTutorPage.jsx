@@ -8,7 +8,7 @@ import {
   PanelLeftOpen,
   Route as RouteIcon,
 } from 'lucide-react';
-import api from '@/services/api.js';
+import api, { AI_REQUEST_TIMEOUT } from '@/services/api.js';
 import { TerminalPane } from '@/components/terminal/TerminalPane.jsx';
 import TutorSessionSidebar from '@/components/ai/TutorSessionSidebar.jsx';
 import TutorChatView from '@/components/ai/TutorChatView.jsx';
@@ -240,9 +240,13 @@ export default function AiTutorPage() {
     setSendingMessage(true);
     setError('');
     try {
-      const res = await api.post(`/ai/tutor/sessions/${activeSessionId}/messages`, {
-        prompt: promptText,
-      });
+      const res = await api.post(
+        `/ai/tutor/sessions/${activeSessionId}/messages`,
+        {
+          prompt: promptText,
+        },
+        { timeout: AI_REQUEST_TIMEOUT }
+      );
       const newMessages = res.data.messages || [];
       setMessages((prev) => [...prev, ...newMessages]);
 
@@ -279,7 +283,9 @@ export default function AiTutorPage() {
     setGeneratingExercise(true);
     setError('');
     try {
-      const res = await api.post(`/ai/tutor/sessions/${activeSessionId}/exercises`, payload);
+      const res = await api.post(`/ai/tutor/sessions/${activeSessionId}/exercises`, payload, {
+        timeout: AI_REQUEST_TIMEOUT,
+      });
       const created = res.data.exercise;
       setExercises((prev) => [created, ...prev]);
       await loadSessionDetail(activeSessionId);
@@ -310,7 +316,11 @@ export default function AiTutorPage() {
     setSubmittingSolution(true);
     setError('');
     try {
-      const res = await api.post(`/ai/tutor/exercises/${exerciseId}/submit`, { submission });
+      const res = await api.post(
+        `/ai/tutor/exercises/${exerciseId}/submit`,
+        { submission },
+        { timeout: AI_REQUEST_TIMEOUT }
+      );
       const updated = res.data.exercise;
       setExercises((prev) => prev.map((ex) => (ex.id === exerciseId ? updated : ex)));
       await loadSessionDetail(activeSessionId);
@@ -326,7 +336,11 @@ export default function AiTutorPage() {
     setGeneratingPlan(true);
     setError('');
     try {
-      const res = await api.post(`/ai/tutor/sessions/${activeSessionId}/study-plan`);
+      const res = await api.post(
+        `/ai/tutor/sessions/${activeSessionId}/study-plan`,
+        {},
+        { timeout: AI_REQUEST_TIMEOUT }
+      );
       setStudyPlanData({
         progressSummary: res.data.progressSummary,
         chapterBreakdown: res.data.chapterBreakdown,

@@ -2,6 +2,7 @@ import axios from 'axios';
 
 export const TOKEN_STORAGE_KEY = 'cpp_learning_token';
 export const AUTH_EXPIRED_EVENT = 'cpp-auth-expired';
+export const AI_REQUEST_TIMEOUT = 105000;
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',

@@ -8,6 +8,7 @@ import {
   extractJsonObject,
   parseExerciseReview,
   parseGeneratedExercise,
+  stripThinkingBlocks,
 } from '../src/services/aiTutorService.js';
 
 test('buildTutorChatMessages preserves multi-turn history and injects chapter/lesson context', () => {
@@ -105,6 +106,39 @@ test('buildStudyPlanMessages includes real progress and chapter scores', () => {
   assert.ok(messages[1].content.includes('Minh'));
   assert.ok(messages[1].content.includes('12/50'));
   assert.ok(messages[1].content.includes('4.5/10'));
+});
+
+test('extractJsonObject and parseGeneratedExercise handle nested cpp fences, think blocks, and raw newlines', () => {
+  const nestedFence = [
+    '<think>Đang suy nghĩ đề bài...</think>',
+    '```json',
+    JSON.stringify({
+      title: 'Máy tính bỏ túi đơn giản',
+      prompt_md: 'Hoàn thiện đoạn code sau:\n```cpp\n#include <iostream>\nint main() { return 0; }\n```\nIn kết quả.',
+      hints: ['Dùng switch-case', 'Kiểm tra chia cho 0', 'Lặp menu với do-while'],
+    }),
+    '```',
+  ].join('\n');
+
+  const parsed = parseGeneratedExercise(nestedFence);
+  assert.equal(parsed.title, 'Máy tính bỏ túi đơn giản');
+  assert.ok(parsed.prompt_md.includes('```cpp'));
+  assert.deepEqual(parsed.hints, [
+    'Dùng switch-case',
+    'Kiểm tra chia cho 0',
+    'Lặp menu với do-while',
+  ]);
+
+  const rawNewlineJson = `{
+  "title": "Tổng mảng",
+  "prompt_md": "Dòng 1
+Dòng 2",
+  "hints": ["Gợi ý 1", "Gợi ý 2", "Gợi ý 3"]
+}`;
+  const parsedNewline = parseGeneratedExercise(rawNewlineJson);
+  assert.equal(parsedNewline.title, 'Tổng mảng');
+  assert.ok(parsedNewline.prompt_md.includes('Dòng 1\nDòng 2'));
+  assert.equal(stripThinkingBlocks('<think>abc</think>Xin chào'), 'Xin chào');
 });
 
 test('buildExerciseGenerationMessages & buildExerciseReviewMessages validate inputs', () => {

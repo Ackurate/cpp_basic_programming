@@ -14,34 +14,133 @@ const EXERCISE_TYPE_LABELS = {
 };
 
 /**
+ * Removes model reasoning blocks (`<think>...</think>`) before parsing or displaying text.
+ */
+export function stripThinkingBlocks(rawText) {
+  if (typeof rawText !== 'string') return '';
+  return rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
+function escapeRawControlCharsInJsonStrings(str) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === '\\') {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inString = false;
+      } else if (ch === '\n') {
+        out += '\\n';
+      } else if (ch === '\r') {
+        out += '\\r';
+      } else if (ch === '\t') {
+        out += '\\t';
+      } else {
+        out += ch;
+      }
+    } else {
+      if (ch === '"') inString = true;
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function tryParseJsonObject(candidate) {
+  if (typeof candidate !== 'string') return null;
+  const trimmed = candidate.trim();
+  if (!trimmed) return null;
+
+  const attempts = [trimmed, escapeRawControlCharsInJsonStrings(trimmed)];
+  for (const attempt of attempts) {
+    try {
+      const parsed = JSON.parse(attempt);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch {
+      // Continue trying fallback normalization
+    }
+  }
+  return null;
+}
+
+function findBalancedJsonObject(text) {
+  let searchFrom = 0;
+  while (searchFrom < text.length) {
+    const start = text.indexOf('{', searchFrom);
+    if (start === -1) return null;
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+
+    for (let i = start; i < text.length; i += 1) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+
+    if (end !== -1) {
+      const candidate = text.slice(start, end + 1);
+      const parsed = tryParseJsonObject(candidate);
+      if (parsed) return parsed;
+    }
+
+    searchFrom = start + 1;
+  }
+  return null;
+}
+
+/**
  * Safely extracts and parses a JSON object from an LLM response string,
- * handling markdown code fences and surrounding prose.
+ * handling `<think>` blocks, outer markdown code fences (including nested
+ * ```` ```cpp ```` blocks inside JSON strings), raw newlines, and surrounding prose.
  */
 export function extractJsonObject(rawText) {
   if (typeof rawText !== 'string') return null;
-  let cleaned = rawText.trim();
-  const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenceMatch && fenceMatch[1]) {
-    cleaned = fenceMatch[1].trim();
+  let cleaned = stripThinkingBlocks(rawText);
+  if (!cleaned) return null;
+
+  // Strip only the OUTER markdown code fence so nested ```cpp fences inside JSON strings survive
+  if (/^\s*```(?:json)?\s*\r?\n?/i.test(cleaned) && /\r?\n?\s*```\s*$/.test(cleaned)) {
+    cleaned = cleaned
+      .replace(/^\s*```(?:json)?\s*\r?\n?/i, '')
+      .replace(/\r?\n?\s*```\s*$/, '')
+      .trim();
   }
 
-  try {
-    const parsed = JSON.parse(cleaned);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
-  } catch {
-    const firstBrace = cleaned.indexOf('{');
-    const lastBrace = cleaned.lastIndexOf('}');
-    if (firstBrace !== -1 && lastBrace > firstBrace) {
-      try {
-        const sliced = cleaned.slice(firstBrace, lastBrace + 1);
-        const parsed = JSON.parse(sliced);
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  }
+  return tryParseJsonObject(cleaned) || findBalancedJsonObject(cleaned);
 }
 
 /**
@@ -63,7 +162,7 @@ export function buildTutorChatMessages({
     'VAI TRÒ & PHONG CÁCH GIẢNG DẠY:',
     '1. Giải thích rõ ràng, mạch lạc theo từng bước, phù hợp với sinh viên mới học C++.',
     '2. Khi học viên dán code C++ hoặc hỏi về lỗi, hãy đọc kỹ từng dòng, chỉ rõ nguyên nhân lỗi (cú pháp, kiểu dữ liệu, tràn mảng, con trỏ, điều kiện dừng vòng lặp...), trace giá trị biến minh họa và đưa ra cách sửa chuẩn C++17.',
-    '3. Sử dụng Markdown gọn gàng với block code ```cpp ... ``` khi cần minh họa.',
+    '3. Sử dụng Markdown gọn gàng với block code ```cpp ... ``` khi cần minh họa. Ưu tiên dùng code inline (`a[i]`, `5 * 2 = 10`) thay vì ký hiệu toán `$...$` nếu không thật sự cần thiết.',
     '4. Khuyến khích học viên tự tư duy; nếu câu hỏi quá rộng, giải thích cốt lõi trước rồi gợi ý hướng thực hành tiếp theo.',
   ];
 
@@ -132,7 +231,7 @@ export function buildExerciseGenerationMessages({
     '    "Gợi ý 3: khung ý tưởng thuật toán gần sát lời giải (không chép nguyên lời giải hoàn chỉnh)"',
     '  ]',
     '}',
-    'Quy tắc sư phạm: Không dùng thư viện ngoài chuẩn C++17; đề bài vừa sức trong phạm vi C++ căn bản.',
+    'Quy tắc sư phạm: Không dùng thư viện ngoài chuẩn C++17; đề bài vừa sức trong phạm vi C++ căn bản. Ưu tiên dùng code inline thay vì ký hiệu toán `$...$` nếu không cần thiết.',
   ].join('\n');
 
   const userLines = [
@@ -220,7 +319,7 @@ export function buildExerciseReviewMessages({
     'NHIỆM VỤ:',
     '1. Đọc kỹ đề bài và bài làm của học viên.',
     '2. Tự kiểm tra tính đúng đắn về cú pháp C++17, logic, trace thử các trường hợp thông thường và trường hợp biên.',
-    '3. Chấm điểm công tâm trên thang 0 đến 10 (điểm >= 7.0 và giải quyết đúng yêu cầu chính mới tính là "passed", ngược lại là "needs_work").',
+    '3. Chấm điểm công tâm trên thang 0 đến 10 (điểm >= 7.0 và giải quyết đúng yêu cầu chính mới tính là "passed", ngược lại là "needs_work"). Ưu tiên dùng code inline thay vì ký hiệu `$...$`.',
     '4. Trả về DUY NHẤT một JSON object hợp lệ (không thêm văn bản ngoài JSON):',
     '{',
     '  "status": "passed" | "needs_work",',
@@ -297,7 +396,7 @@ export function buildStudyPlanMessages({
     '1. Đánh giá nhanh điểm mạnh & lỗ hổng kiến thức hiện tại.',
     '2. Thứ tự 3 ưu tiên cần học/ôn tập tiếp theo (nêu rõ tên chương và lý do).',
     '3. Đề xuất dạng bài tập luyện tay phù hợp để cải thiện chương yếu nhất hoặc tiếp nối chương đang học.',
-    'Trình bày bằng Markdown rõ ràng, ngắn gọn, khích lệ tinh thần học tập.',
+    'Trình bày bằng Markdown rõ ràng, ngắn gọn, khích lệ tinh thần học tập. Ưu tiên dùng code inline thay vì ký hiệu `$...$`.',
   ].join('\n');
 
   const chapterLines = chapterBreakdown.map((ch) => {

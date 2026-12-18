@@ -9,7 +9,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SALT_ROUNDS = 10;
 
 function signAuthToken(user) {
-  const secret = env.jwtSecret || process.env.JWT_SECRET;
+  const secret = process.env.JWT_SECRET || env.jwtSecret;
   if (!secret) {
     throw new AppError('JWT_SECRET chưa được cấu hình trên máy chủ.', 500, 'SERVER_CONFIG_ERROR');
   }

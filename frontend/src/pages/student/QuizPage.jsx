@@ -53,6 +53,7 @@ export default function QuizPage() {
   const [error, setError] = useState('');
   const [confirmUnansweredCount, setConfirmUnansweredCount] = useState(null);
   const [activeAiQuestionId, setActiveAiQuestionId] = useState(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,7 +105,7 @@ export default function QuizPage() {
     return () => {
       cancelled = true;
     };
-  }, [chapterId, resultId, isSavedResultMode]);
+  }, [chapterId, resultId, isSavedResultMode, retryNonce]);
 
   const answeredCount = useMemo(
     () => Object.values(answers).filter((val) => Boolean(val)).length,
@@ -113,6 +114,20 @@ export default function QuizPage() {
 
   const handleSelectOption = (questionId, optionKey) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionKey }));
+  };
+
+  const handleRetryQuiz = () => {
+    if (isSavedResultMode) {
+      navigate(`/quiz/${result.chapter_id}`);
+      return;
+    }
+    setResult(null);
+    setReview([]);
+    setAnswers({});
+    setConfirmUnansweredCount(null);
+    setActiveAiQuestionId(null);
+    setError('');
+    setRetryNonce((n) => n + 1);
   };
 
   const performSubmit = async () => {
@@ -198,7 +213,7 @@ export default function QuizPage() {
             </nav>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button type="button" onClick={() => navigate(`/quiz/${result.chapter_id}`)}>
+              <Button type="button" onClick={handleRetryQuiz}>
                 <RotateCcw data-icon="inline-start" aria-hidden="true" />
                 Làm lại bài kiểm tra
               </Button>

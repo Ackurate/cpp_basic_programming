@@ -7,7 +7,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
-import api from '@/services/api.js';
+import api, { AI_REQUEST_TIMEOUT } from '@/services/api.js';
 import MarkdownRenderer from '@/components/common/MarkdownRenderer.jsx';
 import { Alert, AlertDescription } from '@/components/ui/alert.jsx';
 import { Button } from '@/components/ui/button.jsx';
@@ -71,12 +71,16 @@ export default function LessonAiChat({
     setSending(true);
     setError('');
     try {
-      const res = await api.post('/ai/chat', {
-        context_type: contextType,
-        reference_id: referenceId,
-        user_prompt: trimmed,
-        selected_option: selectedOption,
-      });
+      const res = await api.post(
+        '/ai/chat',
+        {
+          context_type: contextType,
+          reference_id: referenceId,
+          user_prompt: trimmed,
+          selected_option: selectedOption,
+        },
+        { timeout: AI_REQUEST_TIMEOUT }
+      );
       setLogs((prev) => [
         ...prev,
         {
