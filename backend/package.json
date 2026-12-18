@@ -1,0 +1,23 @@
+{
+  "name": "cpp-learning-platform-backend",
+  "version": "1.0.0",
+  "description": "Backend RESTful API for Website Hỗ trợ Học Lý thuyết Lập trình C++ Căn bản Tích hợp AI",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "migrate:ai-tutor": "node src/scripts/migrateAiTutor.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0",
+    "openai": "^4.83.0"
+  }
+}

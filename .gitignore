@@ -22,3 +22,10 @@ out/
 # OS & editor
 .DS_Store
 Thumbs.db
+
+# AI skills
+.agents
+.specify
+graphify-out
+specs
+skills-lock.json

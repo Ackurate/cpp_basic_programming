@@ -1,0 +1,39 @@
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+export const env = {
+  port: Number(process.env.PORT || 5000),
+  dbHost: process.env.DB_HOST || 'localhost',
+  dbPort: Number(process.env.DB_PORT || 3306),
+  dbUser: process.env.DB_USER || 'root',
+  dbPassword: process.env.DB_PASSWORD ?? '',
+  dbName: process.env.DB_NAME || 'cpp_basic_programming',
+  jwtSecret: process.env.JWT_SECRET || '',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  nvidiaApiKey: process.env.NVIDIA_API_KEY || '',
+  nvidiaBaseUrl: process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
+  nvidiaModel: process.env.NVIDIA_MODEL || 'meta/llama-3.1-70b-instruct',
+  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+};
+
+/**
+ * Validates critical runtime environment variables when starting the server.
+ */
+export function validateEnv() {
+  const missing = [];
+  if (!env.jwtSecret) {
+    missing.push('JWT_SECRET');
+  }
+  if (!env.dbName) {
+    missing.push('DB_NAME');
+  }
+
+  if (missing.length > 0) {
+    throw new Error(`Thiếu biến môi trường bắt buộc trong .env: ${missing.join(', ')}`);
+  }
+
+  if (!env.nvidiaApiKey) {
+    console.warn('[WARN] NVIDIA_API_KEY chưa được cấu hình — tính năng Trợ lý AI sẽ báo lỗi khi gọi.');
+  }
+}
