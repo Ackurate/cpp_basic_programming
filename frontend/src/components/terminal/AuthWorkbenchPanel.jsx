@@ -27,9 +27,9 @@ export function AuthWorkbenchPanel({ children, paneTitle, heading, subtitle }) {
   const isLogin = pathname === '/login';
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-7 py-2 md:grid-cols-[minmax(0,1.18fr)_370px] lg:grid-cols-[minmax(0,1.25fr)_420px] md:items-center lg:gap-10 lg:py-6">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-6 py-1 md:grid-cols-[minmax(0,1.18fr)_370px] lg:grid-cols-[minmax(0,1.25fr)_410px] md:items-start lg:gap-8 lg:py-3">
       {/* Left Stage: Monumental Typography + Live Interactive Silicon Memory Oscilloscope */}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3">
           <h1 className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-4xl lg:text-[2.7rem]">
             Học Lý thuyết Lập trình C++ Căn bản
@@ -46,7 +46,7 @@ export function AuthWorkbenchPanel({ children, paneTitle, heading, subtitle }) {
           {HARDWARE_SPECS.map((spec) => {
             const Icon = spec.icon;
             return (
-              <div key={spec.code} className="flex items-center gap-3 px-4 py-3">
+              <div key={spec.code} className="flex flex-col items-start gap-1.5 px-3.5 py-2.5">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-[4px] border border-border-bright bg-surface-recessed px-2 py-1 font-mono text-[11px] font-bold text-primary shrink-0"
                   translate="no"

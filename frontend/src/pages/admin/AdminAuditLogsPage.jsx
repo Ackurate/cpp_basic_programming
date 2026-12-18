@@ -217,7 +217,7 @@ export default function AdminAuditLogsPage() {
       <TerminalPane moduleCode="BỘ LỌC" title="Tìm kiếm & lọc nhật ký" icon={Search}>
         <form onSubmit={handleSearchSubmit} className="flex flex-col gap-4">
           <FieldGroup>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Field className="md:col-span-2">
                 <FieldLabel htmlFor="audit-search">Từ khóa tìm kiếm</FieldLabel>
                 <Input
@@ -276,7 +276,7 @@ export default function AdminAuditLogsPage() {
               </Field>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Field>
                 <FieldLabel htmlFor="audit-action">Loại hành động</FieldLabel>
                 <Select
@@ -387,13 +387,13 @@ export default function AdminAuditLogsPage() {
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface-recessed text-left font-mono text-xs text-muted-foreground">
-                    <th className="px-4 py-3 font-medium">Thời gian</th>
-                    <th className="px-4 py-3 font-medium">Người thực hiện</th>
-                    <th className="px-4 py-3 font-medium">Phân loại</th>
-                    <th className="px-4 py-3 font-medium">Hành động</th>
-                    <th className="px-4 py-3 font-medium">Mô tả</th>
-                    <th className="px-4 py-3 font-medium">HTTP</th>
-                    <th className="px-4 py-3 text-right font-medium">Chi tiết</th>
+                    <th className="px-3 py-2.5 font-medium">Thời gian</th>
+                    <th className="px-3 py-2.5 font-medium">Người thực hiện</th>
+                    <th className="px-3 py-2.5 font-medium">Phân loại</th>
+                    <th className="px-3 py-2.5 font-medium">Hành động</th>
+                    <th className="px-3 py-2.5 font-medium">Mô tả</th>
+                    <th className="px-3 py-2.5 font-medium">HTTP</th>
+                    <th className="px-3 py-2.5 text-right font-medium">Chi tiết</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -408,10 +408,10 @@ export default function AdminAuditLogsPage() {
                     };
                     return (
                       <tr key={log.id} className="transition-colors hover:bg-accent/40">
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted-foreground tabular-nums">
+                        <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-muted-foreground tabular-nums">
                           {formatDateTimeVi(log.created_at)}
                         </td>
-                        <td className="max-w-52 px-4 py-3">
+                        <td className="max-w-44 px-3 py-2.5">
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-1.5">
                               <span className="truncate text-xs font-semibold text-foreground">
@@ -426,16 +426,16 @@ export default function AdminAuditLogsPage() {
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-3 py-2.5">
                           <Badge variant={cat.variant}>{cat.label}</Badge>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-foreground">
+                        <td className="max-w-40 break-all px-3 py-2.5 font-mono text-[11px] text-foreground">
                           {log.action}
                         </td>
-                        <td className="max-w-xs px-4 py-3 text-xs text-muted-foreground">
+                        <td className="max-w-xs px-3 py-2.5 text-xs text-muted-foreground">
                           <div className="line-clamp-2">{log.summary}</div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs tabular-nums">
+                        <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs tabular-nums">
                           {log.status_code ? (
                             <Badge
                               variant={
@@ -452,7 +452,7 @@ export default function AdminAuditLogsPage() {
                             <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="whitespace-nowrap px-3 py-2.5 text-right">
                           <Button
                             type="button"
                             variant="outline"

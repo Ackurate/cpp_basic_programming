@@ -162,7 +162,7 @@ export default function VisualizationPlayer({ type, data }) {
         )}
 
         {/* Dual-Channel Split Stage */}
-        <div className="grid grid-cols-1 gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
+        <div className="grid grid-cols-1 gap-4 p-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           {/* Channel A: C++ Source Code Execution Trace */}
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground">

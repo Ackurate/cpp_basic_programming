@@ -90,12 +90,12 @@ export default function TutorChatView({
   return (
     <div className="flex flex-col gap-4">
       {/* Context Selector Bar */}
-      <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface-recessed p-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground shrink-0">
+      <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface-recessed p-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground">
           <BookOpen className="size-3.5 text-accent-teal" aria-hidden="true" />
           <span>Ngữ cảnh giáo trình:</span>
         </div>
-        <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 sm:max-w-xl">
+        <div className="grid flex-1 grid-cols-1 gap-2 xl:max-w-xl xl:grid-cols-2">
           <Select value={selectedChapterId} onValueChange={handleChapterChange}>
             <SelectTrigger className="min-h-9 text-xs" aria-label="Chọn chương ngữ cảnh">
               <SelectValue placeholder="Tự do (C++ tổng quát)" />

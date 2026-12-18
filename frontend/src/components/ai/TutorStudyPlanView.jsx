@@ -94,7 +94,7 @@ export default function TutorStudyPlanView({
       )}
 
       {chapterBreakdown.length > 0 && (
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 2xl:grid-cols-2">
           {chapterBreakdown.map((ch) => {
             const pct =
               ch.total_lessons > 0
@@ -128,10 +128,10 @@ export default function TutorStudyPlanView({
                   </Badge>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <Link
                     to="/chapters"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted-foreground hover:text-foreground"
                   >
                     <BookOpen className="size-3" aria-hidden="true" />
                     Xem giáo trình
@@ -140,7 +140,7 @@ export default function TutorStudyPlanView({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="min-h-7 px-2.5 text-[11px]"
+                    className="min-h-7 whitespace-nowrap px-2.5 text-[11px]"
                     onClick={() => onPracticeWeakChapter(ch.id)}
                   >
                     <Code2 data-icon="inline-start" aria-hidden="true" />

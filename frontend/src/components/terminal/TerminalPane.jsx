@@ -53,7 +53,7 @@ export function TerminalPane({
             />
             {moduleCode && (
               <span
-                className="rounded-[3px] border border-border-bright bg-surface-recessed px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-foreground"
+                className="shrink-0 whitespace-nowrap rounded-[3px] border border-border-bright bg-surface-recessed px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-foreground"
                 translate="no"
               >
                 {moduleCode}
@@ -76,7 +76,7 @@ export function TerminalPane({
                 {title}
               </span>
             )}
-            {status && <div className="flex items-center">{status}</div>}
+            {status && <div className="flex shrink-0 items-center">{status}</div>}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

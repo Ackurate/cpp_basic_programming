@@ -136,7 +136,7 @@ export default function AdminChaptersPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
         <TerminalPane
           moduleCode={form.id ? `SỬA #${form.id}` : 'THÊM MỚI'}
           title={form.id ? 'Chỉnh sửa chương học' : 'Tạo chương học mới'}
@@ -229,23 +229,23 @@ export default function AdminChaptersPage() {
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface-recessed text-left font-mono text-xs text-muted-foreground">
-                    <th className="px-4 py-3 font-medium">STT</th>
-                    <th className="px-4 py-3 font-medium">Tên chương</th>
-                    <th className="px-4 py-3 font-medium">Bài học / Câu hỏi</th>
-                    <th className="px-4 py-3 text-right font-medium">Thao tác</th>
+                    <th className="whitespace-nowrap px-3 py-3 font-medium">STT</th>
+                    <th className="px-3 py-3 font-medium">Tên chương</th>
+                    <th className="whitespace-nowrap px-3 py-3 font-medium">Bài / Câu hỏi</th>
+                    <th className="whitespace-nowrap px-3 py-3 text-right font-medium">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {chapters.map((ch) => (
                     <tr key={ch.id} className="transition-colors hover:bg-accent/40">
-                      <td className="px-4 py-3 font-mono text-xs text-primary tabular-nums">
+                      <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-primary tabular-nums">
                         {ch.order_index}
                       </td>
-                      <td className="px-4 py-3 font-medium text-foreground">{ch.title}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground tabular-nums">
+                      <td className="min-w-44 px-3 py-3 font-medium text-foreground">{ch.title}</td>
+                      <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-muted-foreground tabular-nums">
                         {ch.lesson_count} bài / {ch.question_count} câu
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-3 py-3">
                         <div className="flex justify-end gap-2">
                           <Button
                             type="button"

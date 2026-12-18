@@ -132,12 +132,12 @@ export default function TutorExerciseWorkbench({
       {/* Exercise Generator Toolbar */}
       <form
         onSubmit={handleGenerate}
-        className="grid grid-cols-1 gap-2.5 rounded-xl border border-border bg-surface-recessed p-3.5 md:grid-cols-12 md:items-end"
+        className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface-recessed p-3.5 sm:grid-cols-2 2xl:grid-cols-12 2xl:items-end"
       >
-        <div className="flex flex-col gap-1 md:col-span-3">
+        <div className="flex flex-col gap-1 sm:col-span-2 2xl:col-span-4">
           <span className="font-mono text-[10px] font-semibold text-muted-foreground">CHƯƠNG / CHỦ ĐỀ</span>
           <Select value={chapterId} onValueChange={setChapterId}>
-            <SelectTrigger className="min-h-9 text-xs" aria-label="Chọn chương giao bài tập">
+            <SelectTrigger className="min-h-9 w-full text-xs" aria-label="Chọn chương giao bài tập">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -153,10 +153,10 @@ export default function TutorExerciseWorkbench({
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1 md:col-span-2">
+        <div className="flex flex-col gap-1 2xl:col-span-2">
           <span className="font-mono text-[10px] font-semibold text-muted-foreground">ĐỘ KHÓ</span>
           <Select value={difficulty} onValueChange={setDifficulty}>
-            <SelectTrigger className="min-h-9 text-xs" aria-label="Chọn độ khó">
+            <SelectTrigger className="min-h-9 w-full text-xs" aria-label="Chọn độ khó">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -169,10 +169,10 @@ export default function TutorExerciseWorkbench({
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1 md:col-span-2">
+        <div className="flex flex-col gap-1 2xl:col-span-2">
           <span className="font-mono text-[10px] font-semibold text-muted-foreground">DẠNG BÀI</span>
           <Select value={exerciseType} onValueChange={setExerciseType}>
-            <SelectTrigger className="min-h-9 text-xs" aria-label="Chọn dạng bài">
+            <SelectTrigger className="min-h-9 w-full text-xs" aria-label="Chọn dạng bài">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -185,7 +185,7 @@ export default function TutorExerciseWorkbench({
           </Select>
         </div>
 
-        <div className="flex flex-col gap-1 md:col-span-3">
+        <div className="flex flex-col gap-1 sm:col-span-2 2xl:col-span-2">
           <span className="font-mono text-[10px] font-semibold text-muted-foreground">
             TRỌNG TÂM (TÙY CHỌN)
           </span>
@@ -198,8 +198,8 @@ export default function TutorExerciseWorkbench({
           />
         </div>
 
-        <div className="md:col-span-2">
-          <Button type="submit" disabled={generating} className="w-full min-h-9 text-xs">
+        <div className="sm:col-span-2 2xl:col-span-2">
+          <Button type="submit" disabled={generating} className="w-full min-h-9 whitespace-nowrap text-xs">
             {generating ? (
               <>
                 <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden="true" />

@@ -298,6 +298,13 @@ export default function AdminLessonsPage() {
         moduleCode={form.id ? `SỬA #${form.id}` : 'THÊM MỚI'}
         title={form.id ? 'Chỉnh sửa bài học' : 'Soạn bài học mới'}
         icon={FileCode2}
+        actions={
+          form.id ? (
+            <Button type="button" variant="outline" size="sm" onClick={handleResetForm}>
+              Hủy sửa
+            </Button>
+          ) : null
+        }
       >
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <FieldGroup>
@@ -616,7 +623,7 @@ export default function AdminLessonsPage() {
             </div>
           </FieldGroup>
 
-          <div>
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button type="submit" disabled={saving}>
               {saving ? (
                 <>
@@ -629,6 +636,11 @@ export default function AdminLessonsPage() {
                 'Xuất bản bài học'
               )}
             </Button>
+            {form.id && (
+              <Button type="button" variant="outline" onClick={handleResetForm}>
+                Hủy sửa
+              </Button>
+            )}
           </div>
         </form>
       </TerminalPane>

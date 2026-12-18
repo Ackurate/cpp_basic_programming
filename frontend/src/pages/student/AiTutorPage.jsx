@@ -489,17 +489,17 @@ export default function AiTutorPage() {
           ) : (
             <Tabs value={activeMode} onValueChange={handleModeChange} className="w-full">
               <TabsList className="mb-4 grid w-full grid-cols-3">
-                <TabsTrigger value="qa" className="gap-1.5 text-xs sm:text-sm">
-                  <MessageSquare className="size-3.5" aria-hidden="true" />
-                  <span>Hỏi đáp &amp; Debug</span>
+                <TabsTrigger value="qa" className="gap-1 px-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-sm">
+                  <MessageSquare className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Hỏi đáp &amp; Debug</span>
                 </TabsTrigger>
-                <TabsTrigger value="exercise" className="gap-1.5 text-xs sm:text-sm">
-                  <Code2 className="size-3.5" aria-hidden="true" />
-                  <span>Bài tập C++</span>
+                <TabsTrigger value="exercise" className="gap-1 px-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-sm">
+                  <Code2 className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Bài tập C++</span>
                 </TabsTrigger>
-                <TabsTrigger value="study_plan" className="gap-1.5 text-xs sm:text-sm">
-                  <RouteIcon className="size-3.5" aria-hidden="true" />
-                  <span>Lộ trình ôn tập</span>
+                <TabsTrigger value="study_plan" className="gap-1 px-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-sm">
+                  <RouteIcon className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">Lộ trình ôn tập</span>
                 </TabsTrigger>
               </TabsList>
 
